@@ -18,6 +18,7 @@ Instead of "12°C", it says "3° colder than yesterday".
 1. Open [snack.expo.dev](https://snack.expo.dev)
 2. Replace the contents of `App.js` with this repository's `App.js`
 3. Scan the QR code with the Expo Go app on your phone
+This app uses `expo-location` and `expo-linear-gradient`. In Snack, add both as dependencies.
 
 ## Data
 
