@@ -1,18 +1,39 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ActivityIndicator,
+  ScrollView,
+  TouchableOpacity,
+} from 'react-native';
 
-// 서울 기준 (나중에 지역 선택 기능으로 바꿀 거예요)
-const URL =
-  'https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&hourly=temperature_2m,relative_humidity_2m&past_days=1&forecast_days=1&timezone=Asia%2FSeoul';
+const CITIES = [
+  { name: '서울', lat: 37.5665, lon: 126.978 },
+  { name: '부산', lat: 35.1796, lon: 129.0756 },
+  { name: '대구', lat: 35.8714, lon: 128.6014 },
+  { name: '인천', lat: 37.4563, lon: 126.7052 },
+  { name: '광주', lat: 35.1595, lon: 126.8526 },
+  { name: '대전', lat: 36.3504, lon: 127.3845 },
+  { name: '제주', lat: 33.4996, lon: 126.5312 },
+];
 
 export default function App() {
+  const [city, setCity] = useState(CITIES[0]);
   const [main, setMain] = useState('');
   const [sub, setSub] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    fetch(URL)
+    setLoading(true);
+    setError(false);
+
+    const url =
+      `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}` +
+      '&hourly=temperature_2m,relative_humidity_2m&past_days=1&forecast_days=1&timezone=Asia%2FSeoul';
+
+    fetch(url)
       .then((r) => r.json())
       .then((data) => {
         const hour = new Date().getHours();
@@ -41,42 +62,60 @@ export default function App() {
         setError(true);
         setLoading(false);
       });
-  }, []);
-
-  if (loading) {
-    return (
-      <View style={styles.container}>
-        <ActivityIndicator size="large" />
-      </View>
-    );
-  }
-
-  if (error) {
-    return (
-      <View style={styles.container}>
-        <Text style={styles.sub}>날씨를 불러오지 못했어요</Text>
-      </View>
-    );
-  }
+  }, [city]);
 
   return (
     <View style={styles.container}>
-      <Text style={styles.place}>서울</Text>
-      <Text style={styles.main}>{main}</Text>
-      <Text style={styles.sub}>{sub}</Text>
+      <View style={styles.center}>
+        <Text style={styles.place}>{city.name}</Text>
+        {loading ? (
+          <ActivityIndicator size="large" />
+        ) : error ? (
+          <Text style={styles.sub}>날씨를 불러오지 못했어요</Text>
+        ) : (
+          <>
+            <Text style={styles.main}>{main}</Text>
+            <Text style={styles.sub}>{sub}</Text>
+          </>
+        )}
+      </View>
+
+      <View style={styles.bar}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          {CITIES.map((c) => (
+            <TouchableOpacity
+              key={c.name}
+              style={[styles.chip, c.name === city.name && styles.chipOn]}
+              onPress={() => setCity(c)}
+            >
+              <Text
+                style={[styles.chipText, c.name === city.name && styles.chipTextOn]}
+              >
+                {c.name}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#f5f7fa',
-    padding: 24,
-  },
+  container: { flex: 1, backgroundColor: '#f5f7fa' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   place: { fontSize: 18, color: '#667', marginBottom: 12 },
   main: { fontSize: 32, fontWeight: 'bold', textAlign: 'center' },
   sub: { fontSize: 20, color: '#445', marginTop: 12, textAlign: 'center' },
+  bar: { paddingVertical: 24, paddingHorizontal: 12 },
+  chip: {
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+    borderRadius: 20,
+    backgroundColor: '#e3e8ef',
+    marginRight: 8,
+  },
+  chipOn: { backgroundColor: '#2563eb' },
+  chipText: { fontSize: 16, color: '#334' },
+  chipTextOn: { color: '#fff', fontWeight: 'bold' },
 });
