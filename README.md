@@ -12,6 +12,7 @@ Instead of "12°C", it says "3° colder than yesterday".
 - Compares humidity (more humid / less humid / about the same)
 - Plain-language sentences in Korean
 - Switch between major Korean cities (Seoul, Busan, Daegu, Incheon, Gwangju, Daejeon, Jeju)
+- Current locations support
 
 ## Run it
 
@@ -27,7 +28,7 @@ Weather data from [Open-Meteo](https://open-meteo.com/).
 ## Roadmap
 
 - [ ] What-to-wear hint ("Bring a jacket")
-- [ ] More cities and current-location support
+- [x] More cities and current-location support
 - [ ] Home screen widget
 - [ ] Morning notification
 
